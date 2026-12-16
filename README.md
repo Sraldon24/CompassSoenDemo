@@ -1,42 +1,23 @@
-<div align="center">
+# SOEN Compass
 
-# 🧭 SOEN Compass
+Plan a Concordia Software Engineering degree across terms, check prerequisites and estimate workload. The planner applies course rules directly. The AI adviser answers questions using retrieved course information and cites its sources.
 
-### Plan your Concordia Software Engineering degree the smart way — and host it yourself.
+**[Try the sample plan without signing in](https://compasssoen1.up.railway.app/demo)** · [Project site](https://compasssoen1.up.railway.app/) · [Architecture](docs/ARCHITECTURE.md) · [Test suite](tests/unit/)
 
-An open-source, AI-powered degree planner for **Concordia BEng Software Engineering** students:
-drag-and-drop term planning, an AI advisor with citation-grounded RAG, a deterministic
-prerequisite map, real-time plan validation, and community course insights — built to run on
-**$0/month** so any student can self-host it for their own degree journey.
+[![Unit tests](https://github.com/Sraldon24/CompassSoenDemo/actions/workflows/unit.yml/badge.svg)](https://github.com/Sraldon24/CompassSoenDemo/actions/workflows/unit.yml)
 
-[![Live demo](https://img.shields.io/badge/▶_Live-compasssoen1.up.railway.app-d97333)](https://compasssoen1.up.railway.app)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Next.js 16](https://img.shields.io/badge/Next.js-16-black)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5_strict-3178c6)](https://www.typescriptlang.org/)
-[![Tests](https://img.shields.io/badge/tests-388_passing-3f8f5f)](#-testing)
-[![Cost](https://img.shields.io/badge/cost-%240%2Fmonth-3f8f5f)](#-self-hosting)
+[![SOEN Compass showing eight courses across four terms, planning notes and the Ask Compass panel](docs/screenshots/demo.jpg)](https://compasssoen1.up.railway.app/demo)
 
-</div>
+The public demo uses a sample plan. Full accounts are currently invite-only. You can also run a local copy using the instructions below.
 
----
+<details>
+<summary>View the project landing page</summary>
 
-## 💡 Why this exists
+[![SOEN Compass landing page with a Winter 2027 workload preview](docs/screenshots/landing.jpg)](https://compasssoen1.up.railway.app/)
 
-Concordia's SOEN degree is a 120-credit maze of prerequisites, co-requisites, term-offering rules,
-and workload landmines. Existing tools are static PDFs or spreadsheets. **SOEN Compass** turns
-degree planning into an interactive, AI-assisted experience — and because every student's situation
-is different (transfers, deficiencies, part-time, accelerated), **it's fully open source and
-self-hostable on free tiers**. Clone it, point it at your own free Groq key, and own your plan.
+</details>
 
-> 🚀 **Live (invite-only beta):** [compasssoen1.up.railway.app](https://compasssoen1.up.railway.app)
-> · 🧪 **Try it with no account:** the [`/demo`](https://compasssoen1.up.railway.app/demo) sandbox
-> (sample plan + live validation + an AI taste-test)
-
----
-
-## 🛠️ Engineering highlights
-
-The parts I'm most proud of, for the curious / the hiring:
+## Engineering highlights
 
 | Area | What's interesting |
 |---|---|
@@ -82,17 +63,6 @@ Decision records for all of the above live in [`docs/ARCHITECTURE.md`](docs/ARCH
 
 ---
 
-## 📸 Screenshots
-
-> _Live captures coming soon._ In the meantime, see it running at the
-> **[live demo](https://compasssoen1.up.railway.app)** or the no-auth
-> **[`/demo` sandbox](https://compasssoen1.up.railway.app/demo)**.
->
-> _Self-hosting? Drop PNGs into `docs/screenshots/` (`landing.png`, `dashboard.png`, `planner.png`,
-> `chat.png`, `map.png`, `course.png`) and they'll render here._
-
----
-
 ## 🏠 Self-hosting
 
 SOEN Compass is designed to run **end-to-end on free tiers** — the only thing you *need* is a free
@@ -109,18 +79,19 @@ Groq API key. Everything else (Gemini, OpenRouter, Sentry, PostHog, Reddit, Brav
 git clone https://github.com/Sraldon24/CompassSoenDemo.git
 cd CompassSoenDemo
 nvm use 22
-npm install
+npm ci
+
+# Set the local database URL, auth secret and provider keys before migration.
+cp .env.local.example .env.local
 
 # Postgres + pgvector
 npm run db:up
 npm run db:migrate
 
-# Seed the 124-course Concordia catalog + embeddings
+# Seed the base catalog, supplementary courses and embeddings
+npm run db:seed
 npm run seed:catalog
 npm run db:embed
-
-# Env: copy the template, then set GROQ_API_KEY (the only required key)
-cp .env.local.example .env.local
 
 # Run it
 npm run dev
@@ -164,7 +135,7 @@ Production deploy notes (Railway): see [`docs/DEPLOY.md`](docs/DEPLOY.md).
 | Embeddings | sentence-transformers **all-MiniLM-L6-v2** (local) | $0, runs in Node, 384 dims |
 | Agents | **LangGraph** | Multi-step recommend / email / summarize pipelines |
 | Lint/format | **Biome** | One Rust binary, no ESLint/Prettier split |
-| Testing | **Vitest** + **Playwright** | 388 tests passing |
+| Testing | **Vitest** + **Playwright** | Unit, integration and end-to-end checks |
 | Fonts | **Bricolage Grotesque** · Hanken Grotesk · JetBrains Mono | Editorial display + mono numerics |
 | Hosting | **Railway** | $5/mo credit covers app + Postgres |
 
@@ -191,9 +162,10 @@ User query
 
 ## 🧪 Testing
 
-**388 tests passing** (Vitest unit + integration, Playwright E2E):
+The [unit workflow](.github/workflows/unit.yml) starts a disposable PostgreSQL 16 database, enables pgvector and applies the migrations. Some tests write and delete rows. If running locally, use a separate test database with pgvector enabled and migrations applied. Never point the tests at your deployed database.
 
 ```bash
+npm run test -- tests/unit  # Unit suite
 npm run test          # Vitest: unit + integration
 npm run test:e2e      # Playwright: E2E
 npm run lint          # Biome + a pre-commit SQL-pattern guard
