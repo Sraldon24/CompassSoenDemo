@@ -6,9 +6,15 @@ Plan a Concordia Software Engineering degree across terms, check prerequisites a
 
 [![Unit tests](https://github.com/Sraldon24/CompassSoenDemo/actions/workflows/unit.yml/badge.svg)](https://github.com/Sraldon24/CompassSoenDemo/actions/workflows/unit.yml)
 
-[![SOEN Compass showing eight courses across four terms, planning notes and the Ask Compass panel](docs/screenshots/demo.jpg)](https://compasssoen1.up.railway.app/demo)
+### Try a schedule change
 
-The public demo uses a sample plan. Full accounts are currently invite-only. You can also run a local copy using the instructions below.
+In the [interactive demo](https://compasssoen1.up.railway.app/demo), select **Try a conflict**. Moving COMP 352 into Winter 2027 makes it too late for COMP 472. **Fix conflict** moves COMP 472 to Fall 2027. You can also move any planned course yourself, undo a change or reset the sample.
+
+[![SOEN Compass highlights a prerequisite conflict between COMP 352 and COMP 472 and suggests a new term](docs/screenshots/demo.jpg)](https://compasssoen1.up.railway.app/demo)
+
+Choose **Reset**, then **Balance workload** to lower the busiest term from an estimated 18 to 16 hours per week. This sample uses 2.5 hours per credit each week. Ask Compass receives the current schedule with your question and labels answers that refer to an older version.
+
+The [planner](src/lib/demo/scenarios.ts) checks all 81 assignments of four courses to three terms against the same prerequisite rules as the full application. Repairs minimize the number of moves. Balancing minimizes peak weekly hours, then favors fewer moves. [Tests cover every assignment](tests/unit/demo-scenarios.test.ts). Planning works without an AI key. Full accounts are invite-only.
 
 <details>
 <summary>View the project landing page</summary>
